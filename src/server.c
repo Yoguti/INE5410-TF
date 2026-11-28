@@ -60,12 +60,11 @@ void server_spawn_client(server_t *self)
 
 void server_shutdown(server_t *self)
 {
-    /* TODO: Garantir que todos os registros pendentes foram gravados em disco
-       e encerrar a thread de log, mesmo que ela esteja bloqueada esperando
-       registros. */
-
     /* Encerra a thread de snapshot. */
     snapshot_stop(&self->snapshot);
+
+    /* Drena o buffer do log e faz a thread de log terminar. */
+    wal_shutdown(self->wal);
 
     /* Espera a thread de log e a thread de snapshot terminarem. */
     pthread_join(self->log_writer, NULL);

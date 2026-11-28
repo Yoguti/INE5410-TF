@@ -18,10 +18,20 @@
     typedef struct wal
     {
         disk_t *disk; /* Referência para o disco. */
-
-        /* TODO: Adicione aqui os atributos que achar necessários para implementar o
-        comportamento do log. Esses atributos deverão ser usados pelas funções
-        do log. */
+        pthread_mutex_t mutex;
+        pthread_cond_t not_empty;
+        pthread_cond_t not_full;
+        pthread_cond_t state_changed;
+        log_record_t *buffer;
+        log_record_t *batch;
+        unsigned int capacity;
+        unsigned int count;
+        unsigned int head;
+        unsigned int tail;
+        long next_lsn;
+        long durable_lsn;
+        int stopping;
+        int finished;
     } wal_t;
 
     /*============================================================================*
@@ -72,6 +82,11 @@
      * @param arg O argumento de entrada da thread, que deverá ser um wal_t.
      */
     extern void * wal_writer_run(void *arg);
+
+    /**
+     * @brief Encerra o log depois de gravar todos os registros pendentes.
+     */
+    extern void wal_shutdown(wal_t *self);
 
     /*============================================================================*
      * ATENÇÃO: Insira aqui funções que você quiser adicionar à interface para    *
