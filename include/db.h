@@ -19,7 +19,7 @@
     {
         table_t table; /* Tabela hash com as contas (sem sincronização). */
         wal_t *wal;    /* Referência para o log.                        */
-        pthread_mutex_t **mutex_escrita;
+        sem_t **mutex_escrita;
         pthread_mutex_t **mutex_leitores;
         pthread_mutex_t **catraca;
         pthread_mutex_t snapshot_pendente;
